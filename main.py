@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """One Line, 2027: The Bold Bitcoin and AI Call.
 
-Writes one bold, checkable prediction tying Bitcoin and AI to 2027 to
-$MAKEFUN_OUTPUT_DIR/entry.txt (or /output/entry.txt when unset).
+Writes a single bold, checkable prediction that ties Bitcoin and AI
+together in 2027 to $MAKEFUN_OUTPUT_DIR/entry.txt (falling back to
+/output/entry.txt when the variable is not set).
 
-Python 3 standard library only. Deterministic, no network, no randomness.
+Standard library only. Deterministic, no network access, no randomness.
 """
 
 import argparse
@@ -19,10 +20,11 @@ ENTRY = (
 )
 
 MAX_CHARS = 180
+REQUIRED_WORDS = ("Bitcoin", "AI", "2027")
 
 
 def output_path() -> str:
-    """Resolve the output directory and return the entry file path."""
+    """Return the path of the entry file from the output directory."""
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     return os.path.join(out_dir, "entry.txt")
 
@@ -30,12 +32,13 @@ def output_path() -> str:
 def validate(line: str) -> None:
     """Check the entry against the competition gate.
 
-    The gate requires /output/entry.txt to be UTF-8 text of 1 to 180
-    characters, not only white space. Raises ValueError on failure.
+    The gate wants /output/entry.txt to hold UTF-8 text of 1 to 180
+    characters, on a single line, not only whitespace. Raises
+    ValueError (or UnicodeEncodeError) on any failure.
     """
     if not isinstance(line, str):
         raise ValueError("entry is not text")
-    if not (1 <= len(line) <= MAX_CHARS):
+    if not 1 <= len(line) <= MAX_CHARS:
         raise ValueError(
             f"entry is {len(line)} characters; gate requires 1 to {MAX_CHARS}"
         )
@@ -44,7 +47,7 @@ def validate(line: str) -> None:
     if "\n" in line or "\r" in line:
         raise ValueError("entry must be a single line")
     # The judge's first criterion: the line must name Bitcoin, AI and 2027.
-    for anchor in ("Bitcoin", "AI", "2027"):
+    for anchor in REQUIRED_WORDS:
         if anchor not in line:
             raise ValueError(f"entry does not name {anchor}")
     line.encode("utf-8")  # raises UnicodeEncodeError if not encodable
